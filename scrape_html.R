@@ -1,20 +1,12 @@
-# ==============================================================================
-# File: scrape_html.R
-# Purpose: Parse locally saved Beehive.govt.nz Health portfolio search-result
-#          HTML pages into a tidy tibble.
+# Parse saved Beehive.govt.nz Health portfolio HTML pages into a tidy tibble.
 # Author: Haoyuan Liu (STATS 220, University of Auckland)
-# Dependencies: rvest, dplyr, purrr, stringr, tibble (loaded via tidyverse/rvest)
-# ==============================================================================
 
 scrape_search_results <- function(page_path) {
-  # Read saved local HTML file
   html_doc <- read_html(page_path)
 
-  # Extract each Beehive search-result teaser card
   nodes <- html_doc %>%
     html_elements("article.node--view-mode-teaser")
 
-  # Parse each card into one structured row
   map_df(nodes, function(node) {
     content_type <- node %>%
       html_element(".meta__content-type") %>%
@@ -52,7 +44,7 @@ scrape_search_results <- function(page_path) {
       html_text2() %>%
       str_squish()
 
-    # Collapse multiple ministers/portfolios per release with ';' for later separation
+    # Collapse multiple ministers/portfolios with ';' for downstream separate_rows()
     minister <- node %>%
       html_elements(".tag--minister a") %>%
       html_text2() %>%

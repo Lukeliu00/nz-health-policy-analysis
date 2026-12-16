@@ -1,28 +1,28 @@
 # NZ Beehive Health Portfolio: Policy Theme Analysis (R)
 
-An end-to-end R data pipeline that parses official New Zealand Government ([Beehive.govt.nz](https://www.beehive.govt.nz/portfolio/nationalactnew-zealand-first-coalition-government-2023-2026/health)) Health portfolio releases (96 records across 4 saved search pages), joins minister metadata from Wikipedia, classifies releases into 7 health policy themes via regex rules, and visualises minister-level theme distribution.
+An R data pipeline parsing 96 New Zealand Government ([Beehive.govt.nz](https://www.beehive.govt.nz/portfolio/nationalactnew-zealand-first-coalition-government-2023-2026/health)) Health portfolio releases across 4 saved search pages, standardising minister names via Wikipedia, and classifying releases into 7 health policy themes.
 
-Developed by **Haoyuan Liu** as part of STATS 220 (Data Technologies) at the University of Auckland.
-
-## Output Visualisation
+**Full HTML Report:** [https://lukeliu00.github.io/nz-health-policy-analysis/](https://lukeliu00.github.io/nz-health-policy-analysis/)
 
 ![Health policy themes in recent Beehive releases](my_viz.png)
 
-## Pipeline Overview
+## Key Findings
 
-1. **HTML Parsing (`scrape_html.R`)**: Custom `rvest` + `purrr::map_df` parser extracting content type, title, URL, timestamp, summary, ministers, and portfolios from locally saved Beehive HTML pages.
-2. **Cleaning & Multi-Source Collection (`01_collect_and_clean.R`)**: Deduplicates records (`distinct()`), parses ISO timestamps, audits missing values across key fields, expands multi-minister entries (`separate_rows()`), and queries Wikipedia minister infobox metadata.
-3. **Text Classification & Visualisation (`02_classify_and_visualise.R`)**: Joins Beehive and Wikipedia datasets (`left_join()`), classifies titles and summaries into 7 health policy themes using `case_when()` and `str_detect()`, and exports a ranked horizontal stacked bar chart (`ggplot2`).
+- **Uneven minister involvement:** Simeon Brown accounts for the most release involvements, followed by Matt Doocey and David Seymour, while Casey Costello, Mark Mitchell, and Brooke van Velden appear in only a few.
+- **Infrastructure dominates:** *Hospitals and facilities* is the largest theme overall, driven mainly by Simeon Brown's releases.
+- **Distinct ministerial focus:** *Medicines and vaccines* makes up the majority of releases involving David Seymour.
 
-## Repository Structure
+## Files & Usage
 
-- `scrape_html.R` — Custom `rvest` parser function for Beehive search-result teaser cards
-- `01_collect_and_clean.R` — Data ingestion, cleaning, missing-value checks, and Wikipedia API lookup
-- `02_classify_and_visualise.R` — Dataset merge, keyword-based theme classification, and `ggplot2` chart generation
-- `my_viz.png` — Final exported visualisation (300 DPI)
-- `index.html` — Full rendered RMarkdown HTML report (with collapsible code blocks)
+- `scrape_html.R` — Custom `rvest` parser (`scrape_search_results()`) extracting metadata, summaries, ministers, and portfolios from local Beehive HTML pages.
+- `01_collect_and_clean.R` — Parses `html/*.html`, deduplicates records, audits missing values (`missing_summary`), and fetches Wikipedia infobox titles (`minister_match_check`).
+- `02_classify_and_visualise.R` — Joins Beehive and Wikipedia data, classifies text into 7 themes (*Hospitals and facilities*, *Emergency and frontline care*, *Medicines and vaccines*, *Mental health*, *Screening and diagnostics*, *Appointments and governance*, *Other health policy*) via `case_when()`, and exports `my_viz.png`.
+- `index.html` — Rendered RMarkdown report with collapsible code blocks.
 
-## Notes on Reproducibility & Data Ethics
+**Requirements:** `tidyverse`, `rvest`, `jsonlite`. Place saved pages in `html/` and run `01_collect_and_clean.R` then `02_classify_and_visualise.R`.
 
-- **Local HTML input**: To respect Beehive.govt.nz scraping protections and avoid automated over-requesting, the four source search pages were saved manually to a local `html/` directory prior to parsing. Raw HTML snapshots are omitted from this repository in accordance with [Beehive copyright guidelines](https://www.beehive.govt.nz/copyright).
-- **Course helper script**: `01_collect_and_clean.R` sources `get_wikipedia_infobox.R`, a helper utility provided in STATS 220 for querying the [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page). All parsing, cleaning, joining, classification, and visualisation code in this repository is my own work.
+## Limitations & Attribution
+
+- **Sample scope:** Covers 4 manually saved search pages (96 releases), not the full 2023–2026 term.
+- **Classification & label artefacts:** `case_when()` assigns one theme per release in priority order (missing multi-topic overlap), and direct `page_name` joins retain Wikipedia disambiguation suffixes (e.g., `Mark Mitchell (New Zealand politician)`).
+- **Data & helper attribution:** Raw HTML snapshots are omitted per [Beehive copyright guidelines](https://www.beehive.govt.nz/copyright). `01_collect_and_clean.R` sources `get_wikipedia_infobox.R`, a STATS 220 course helper for the [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page); all other code is my own.

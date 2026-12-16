@@ -1,20 +1,11 @@
-# ==============================================================================
-# File: 02_classify_and_visualise.R
-# Purpose: Join Beehive Health releases with Wikipedia metadata, classify
-#          releases into 7 health policy themes via regex rules, and export
-#          the minister-level stacked bar chart.
+# Step 2: Join Beehive releases with Wikipedia names, classify themes, and export chart.
 # Author: Haoyuan Liu (STATS 220, University of Auckland)
-# Inputs:  beehive.rds, ministers.rds
-# Output:  my_viz.png (300 DPI)
-# ==============================================================================
 
 library(tidyverse)
 
-# 1. Load cleaned datasets -----------------------------------------------------
 beehive <- readRDS("beehive.rds")
 ministers <- readRDS("ministers.rds")
 
-# Standardise one Wikipedia page title per minister for consistent chart labels
 minister_info <- ministers %>%
   group_by(minister) %>%
   summarise(
@@ -22,7 +13,6 @@ minister_info <- ministers %>%
     .groups = "drop"
   )
 
-# 2. Reshape multi-minister releases and join metadata -------------------------
 beehive_text <- beehive %>%
   separate_rows(ministers, sep = ";") %>%
   mutate(
@@ -43,8 +33,7 @@ beehive_text <- beehive %>%
 combined_data <- beehive_text %>%
   left_join(minister_info, by = c("minister" = "minister"))
 
-# 3. Rule-based health policy theme classification -----------------------------
-# Note: Rules are evaluated in priority order (mutually exclusive assignment).
+# Priority-ordered, mutually exclusive regex classification
 theme_data <- combined_data %>%
   mutate(
     health_theme = case_when(
@@ -58,7 +47,6 @@ theme_data <- combined_data %>%
     )
   )
 
-# 4. Aggregate counts and generate visualisation -------------------------------
 plot_data <- theme_data %>%
   count(minister, page_name, health_theme, name = "number_of_releases") %>%
   group_by(minister) %>%
@@ -92,8 +80,6 @@ health_theme_plot <- ggplot(
     plot.title = element_text(face = "bold"),
     legend.position = "bottom"
   )
-
-health_theme_plot
 
 ggsave(
   filename = "my_viz.png",
