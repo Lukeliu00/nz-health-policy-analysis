@@ -400,7 +400,7 @@ display: none;
 </ul>
 </div>
 <h1 class="title toc-ignore">NZ Beehive Health Portfolio: Policy Theme Analysis</h1>
-<h4 class="author">Haoyuan Liu · STATS 220, University of Auckland</h4><p><a href="https://github.com/Lukeliu00/nz-health-policy-analysis" rel="noopener noreferrer" target="_blank">View Source on GitHub</a></p>
+<h4 class="author">Haoyuan Liu</h4><p><a href="https://github.com/Lukeliu00/nz-health-policy-analysis" rel="noopener noreferrer" target="_blank">View Source on GitHub</a></p>
 </div>
 <div class="section level2" id="introduction"><h2>Introduction</h2>
 <p>This analysis examines 96 official Health portfolio releases from the New Zealand Government (<a href="https://www.beehive.govt.nz/portfolio/nationalactnew-zealand-first-coalition-government-2023-2026/health" target="_blank">Beehive.govt.nz</a>) across four locally saved search-result pages, alongside minister metadata retrieved via the <a href="https://www.mediawiki.org/wiki/API:Main_page" target="_blank">Wikipedia API</a>.</p>
@@ -421,7 +421,6 @@ display: none;
 <li><strong>Classification &amp; label artefacts:</strong> Mutually exclusive <code>case_when()</code> rules assign a single theme per release, and direct <code>page_name</code> joins retain Wikipedia disambiguation suffixes (e.g., <code>Mark Mitchell (New Zealand politician)</code>).</li>
 </ul>
 </div>
-
 <div class="section level2" id="appendix">
 <h2>Appendix</h2>
 <pre class="r"><code># Parse saved Beehive.govt.nz Health portfolio HTML pages into a tidy tibble.
