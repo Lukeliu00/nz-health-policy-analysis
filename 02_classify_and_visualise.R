@@ -1,14 +1,20 @@
-# Step 2: Join Beehive releases with Wikipedia metadata, classify health policy themes, and plot results
+# ==============================================================================
+# File: 02_classify_and_visualise.R
+# Purpose: Join Beehive Health releases with Wikipedia metadata, classify
+#          releases into 7 health policy themes via regex rules, and export
+#          the minister-level stacked bar chart.
 # Author: Haoyuan Liu (STATS 220, University of Auckland)
+# Inputs:  beehive.rds, ministers.rds
+# Output:  my_viz.png (300 DPI)
+# ==============================================================================
 
-# Load packages
 library(tidyverse)
 
-# Load saved datasets
+# 1. Load cleaned datasets -----------------------------------------------------
 beehive <- readRDS("beehive.rds")
 ministers <- readRDS("ministers.rds")
 
-# Create one row of Wikipedia information for each minister
+# Standardise one Wikipedia page title per minister for consistent chart labels
 minister_info <- ministers %>%
   group_by(minister) %>%
   summarise(
@@ -16,7 +22,7 @@ minister_info <- ministers %>%
     .groups = "drop"
   )
 
-# Prepare Beehive data for text analysis
+# 2. Reshape multi-minister releases and join metadata -------------------------
 beehive_text <- beehive %>%
   separate_rows(ministers, sep = ";") %>%
   mutate(
@@ -34,11 +40,11 @@ beehive_text <- beehive %>%
     text
   )
 
-# Combine Beehive data with Wikipedia minister data
 combined_data <- beehive_text %>%
   left_join(minister_info, by = c("minister" = "minister"))
 
-# Classify health policy themes using text data
+# 3. Rule-based health policy theme classification -----------------------------
+# Note: Rules are evaluated in priority order (mutually exclusive assignment).
 theme_data <- combined_data %>%
   mutate(
     health_theme = case_when(
@@ -52,7 +58,7 @@ theme_data <- combined_data %>%
     )
   )
 
-# Count minister involvement by health theme
+# 4. Aggregate counts and generate visualisation -------------------------------
 plot_data <- theme_data %>%
   count(minister, page_name, health_theme, name = "number_of_releases") %>%
   group_by(minister) %>%
@@ -62,7 +68,6 @@ plot_data <- theme_data %>%
     minister_label = fct_reorder(str_wrap(page_name, width = 25), total_releases)
   )
 
-# Create the visualisation
 health_theme_plot <- ggplot(
   plot_data,
   aes(
@@ -88,10 +93,8 @@ health_theme_plot <- ggplot(
     legend.position = "bottom"
   )
 
-# Display the visualisation
 health_theme_plot
 
-# Save the visualisation
 ggsave(
   filename = "my_viz.png",
   plot = health_theme_plot,
